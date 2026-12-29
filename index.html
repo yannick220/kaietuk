@@ -41,7 +41,7 @@ body:not(.clos) #porte{display:none}#porte.att form{visibility:hidden}
 #nom{width:clamp(86px,13vh,170px)}#nom svg{display:block;width:100%;overflow:visible}
 #tr0,#tr0{transform-origin:0 50%;width:54px;height:4px;margin:clamp(18px,3.6vh,38px) 0}#titre{overflow:visible;display:block;width:100%;-webkit-mask:linear-gradient(105deg,#000 0 50%,#0000 66%) 0 0/300% 100% no-repeat;mask:linear-gradient(105deg,#000 0 50%,#0000 66%) 0 0/300% 100% no-repeat}#titre path{transform-box:fill-box;transform-origin:center}
 @media(max-height:560px){#couv{top:60px;width:58vh}#nom{width:70px}#tr0{margin:10px 0}}
-#nou{font:400 clamp(13px,1.9vh,18px)/1 var(--O);letter-spacing:.24em;margin-top:clamp(16px,3vh,32px)}
+#nou{font:400 clamp(13px,1.9vh,18px)/1 var(--O);letter-spacing:.24em;margin-top:clamp(24px,4.4vh,46px)}
 #desc{position:absolute;left:var(--mg);bottom:max(26px,5vh);display:flex;flex-wrap:wrap;gap:12px;right:var(--mg)}
 </style>
 <header id="haut"><button id="son" aria-pressed="false" aria-label="Son" title="Son"><svg viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 9.500v7h5l7 6v-19l-7 6z" stroke-linejoin="round"/><path class="o" pathLength="1" d="M19 9q3.500 4 0 8"/><path class="o" pathLength="1" d="M23.500 5.500q6.500 7.500 0 15"/><path class="b" pathLength="1" stroke="#fcf6eb" stroke-width="4.600" d="M.5 2.500 20.500 24"/><path class="b" pathLength="1" d="M.5 2.500 20.500 24"/></svg></button></header>
@@ -101,7 +101,7 @@ body:not(.clos) #porte{display:none}#porte.att form{visibility:hidden}
 :root{--mg:6.2vw}body{font-size:clamp(17px,1.12vw,26px)}
 .bt{font-size:clamp(20px,1.38vw,32px);min-height:clamp(52px,3.7vw,84px);padding:2px clamp(22px,1.9vw,44px) 0;font-weight:400;letter-spacing:.1em}.bt u{width:1.700em;height:2px}
 #haut{height:clamp(64px,5vw,110px)}#son svg{width:clamp(32px,2vw,46px)}.sg::before,.sg::after{height:2px;margin-top:-1px}
-#couv{top:calc(clamp(64px,5vw,110px) + .6vh);width:min(47vw,82vh)}#nom{width:min(8.6vw,15vh)}#tr0{width:3.4vw;height:3px;margin:3vh 0}#nou{font-size:clamp(14px,1.2vw,26px);letter-spacing:.3em;margin-top:2.6vh}#desc{bottom:9vh;gap:1vw}
+#couv{top:calc(clamp(64px,5vw,110px) + 5.5vh);width:min(47vw,82vh)}#nom{width:min(8.6vw,15vh)}#tr0{width:3.4vw;height:3px;margin:3vh 0}#nou{font-size:clamp(14px,1.2vw,26px);letter-spacing:.3em;margin-top:4.8vh}#desc{bottom:9vh;gap:1vw}
 
 #lec{perspective:none}#fer{width:60px;height:60px;top:2vh;right:2vw;background:none}
 #avis{font-size:clamp(17px,1.2vw,26px)}}
@@ -296,7 +296,7 @@ $('#raz').onclick=()=>versY(0);
 let clef=null;const u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u},netc=s=>maj(s.toLowerCase()).replace(/[^a-z0-9]/g,'');
 const SUB=!!(window.crypto&&crypto.subtle);const dechiffre=async(k,u)=>!SUB?COFFRE.ouvre(k,u):crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
 /* rend vrai si le code ouvre, faux sinon ; lève une erreur si les textes manquent */
-async function essaie(c){if(!window.LEX)await script('textes.js?v=c44fb0e1');const SEL=new TextEncoder().encode('kaietuk-potaro-1'),mt=new TextEncoder().encode(netc(c));if(!SUB||!window.DecompressionStream)await script('lib/coffre.js');
+async function essaie(c){if(!window.LEX)await script('textes.js?v=6c0bc3e0');const SEL=new TextEncoder().encode('kaietuk-potaro-1'),mt=new TextEncoder().encode(netc(c));if(!SUB||!window.DecompressionStream)await script('lib/coffre.js');
  const k=SUB?await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:SEL,iterations:600000},await crypto.subtle.importKey('raw',mt,'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']):await COFFRE.cle(mt,SEL,600000);
  let g;try{g=await dechiffre(k,u8(LEX))}catch(e){return false}
  const D=JSON.parse(window.DecompressionStream?await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(COFFRE.gunzip(new Uint8Array(g))));for(const n of [...N,...X])Object.assign(n,D[n.t]);clef=k;return true}
@@ -321,7 +321,7 @@ async function essaie(c){if(!window.LEX)await script('textes.js?v=c44fb0e1');con
  (async()=>{const h=location.hash.match(/^#code=([^&]+)/);if(location.hash.startsWith('#lire=')||h)history.replaceState(null,'',location.pathname+location.search);
   if(!h&&E.acces){let ok=null;try{ok=await essaie(E.acces)}catch(e){}if(ok){entre();return}if(ok===false){delete E.acces;garde()}}
   po.classList.remove('att');cr.innerHTML=aide;
-  script('textes.js?v=c44fb0e1').catch(()=>{});if(!SUB)script('lib/coffre.js').catch(()=>{});if(!TACT&&!h)ch.focus({preventScroll:true});
+  script('textes.js?v=6c0bc3e0').catch(()=>{});if(!SUB)script('lib/coffre.js').catch(()=>{});if(!TACT&&!h)ch.focus({preventScroll:true});
   const pret=(async()=>{try{await script('lib/three.min.js');await script('livre3d.js?v=41546a5d');await document.fonts.load('20px Crimson').catch(()=>{});await new Promise(ok=>{B=livre3d({canvas:$('#c4'),leger:TACT,porte:$$('#mot p').map(p=>p.textContent).join(' '),pret:ok});setTimeout(ok,6000)});$('#c4').classList.add('on')}catch(e){console.warn('livre',e);B=null;lc=document.createElement('div');lc.id='lc';lc.innerHTML='<b></b>';$('#c4').remove();$('#pl').append(lc)}})();
   if(h){await pret;await dodo(900);for(const c of [...maj(decodeURIComponent(h[1])).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)]){ch.value+=c;montre();await dodo(260)}valide()}})()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lec]');if(!b||b.disabled)return;b.disabled=true;try{const t=b.dataset.lec,r=await fetch(PDF+slug(t)+'.lec');if(!r.ok)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await dechiffre(clef,new Uint8Array(await r.arrayBuffer()))],{type:'application/pdf'}));a.download='Yannick Devin - '+t+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(x){avis('Le PDF n\'a pas pu être chargé. Réessayez dans un instant.')}b.disabled=false});
