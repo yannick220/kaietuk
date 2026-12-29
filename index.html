@@ -294,13 +294,14 @@ $('#venir').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('
 $('#raz').onclick=()=>versY(0);
 /* ---- la porte : le livre s'ouvre avec le code. Les textes sont chiffrés dans textes.js ---- */
 let clef=null;const u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u},netc=s=>maj(s.toLowerCase()).replace(/[^a-z0-9]/g,'');
-const dechiffre=(k,u)=>crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
+const SUB=!!(window.crypto&&crypto.subtle);const dechiffre=async(k,u)=>!SUB?COFFRE.ouvre(k,u):crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
 /* rend vrai si le code ouvre, faux sinon ; lève une erreur si les textes manquent */
-async function essaie(c){if(!window.LEX)await script('textes.js?v=0c1f165c');const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(netc(c)),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('kaietuk-potaro-1'),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+async function essaie(c){if(!window.LEX)await script('textes.js?v=90f07d97');const SEL=new TextEncoder().encode('kaietuk-potaro-1'),mt=new TextEncoder().encode(netc(c));if(!SUB||!window.DecompressionStream)await script('lib/coffre.js');
+ const k=SUB?await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:SEL,iterations:600000},await crypto.subtle.importKey('raw',mt,'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']):await COFFRE.cle(mt,SEL,600000);
  let g;try{g=await dechiffre(k,u8(LEX))}catch(e){return false}
- const D=JSON.parse(await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text());for(const n of [...N,...X])Object.assign(n,D[n.t]);clef=k;return true}
+ const D=JSON.parse(window.DecompressionStream?await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(COFFRE.gunzip(new Uint8Array(g))));for(const n of [...N,...X])Object.assign(n,D[n.t]);clef=k;return true}
 {const po=$('#porte'),ch=$('#cde'),ca=$$('#cs i'),cr=$('#cr'),aide='<a href="'+esc(courriel('Code de lecture','Bonjour,\n\nJe souhaiterais recevoir le code de lecture du recueil Dernier méandre avant Kaietuk.\n\nBien à vous,'))+'">Demander un code</a>';
- let B=null,lc=null,ou=0,va=0,vu=0,t1=0,occ=false;const peut=!!(window.crypto&&crypto.subtle&&window.DecompressionStream);
+ let B=null,lc=null,ou=0,va=0,vu=0,t1=0,occ=false;
  const montre=()=>{const v=ch.value;ca.forEach((e,i)=>{const c=v[i]||'';if(c&&e.textContent!==c){e.classList.remove('n');void e.offsetWidth;e.classList.add('n')}e.textContent=c;e.classList.toggle('a',i===Math.min(v.length,3)&&document.activeElement===ch)});va=v.length*.028};
  /* chaque signe soulève la couverture ; le bon code l'ouvre, les pages tournent, on y entre */
  PO=(dt,t)=>{const T1=t1?(performance.now()-t1)/1000:0,c=t1?mix(va,1,ss(0,1.5,T1)):va+(occ?Math.sin(t*22)*.006:0);
@@ -318,11 +319,11 @@ async function essaie(c){if(!window.LEX)await script('textes.js?v=0c1f165c');con
  ch.onfocus=ch.onblur=montre;$('#porte form').onsubmit=e=>{e.preventDefault();valide()};
  $('#page').inert=true;if(LS)LS.stop();
  (async()=>{const h=location.hash.match(/^#code=([^&]+)/);if(location.hash.startsWith('#lire=')||h)history.replaceState(null,'',location.pathname+location.search);
-  if(peut&&!h&&E.acces){let ok=null;try{ok=await essaie(E.acces)}catch(e){}if(ok){entre();return}if(ok===false){delete E.acces;garde()}}
-  po.classList.remove('att');if(!peut){cr.textContent='Ce navigateur ne peut pas ouvrir le livre. Essayez avec une version plus récente.';ch.disabled=true}else cr.innerHTML=aide;
-  script('textes.js?v=0c1f165c').catch(()=>{});if(!TACT&&peut&&!h)ch.focus({preventScroll:true});
+  if(!h&&E.acces){let ok=null;try{ok=await essaie(E.acces)}catch(e){}if(ok){entre();return}if(ok===false){delete E.acces;garde()}}
+  po.classList.remove('att');cr.innerHTML=aide;
+  script('textes.js?v=90f07d97').catch(()=>{});if(!SUB)script('lib/coffre.js').catch(()=>{});if(!TACT&&!h)ch.focus({preventScroll:true});
   const pret=(async()=>{try{await script('lib/three.min.js');await script('livre3d.js?v=41546a5d');await document.fonts.load('20px Crimson').catch(()=>{});await new Promise(ok=>{B=livre3d({canvas:$('#c4'),leger:TACT,porte:$$('#mot p').map(p=>p.textContent).join(' '),pret:ok});setTimeout(ok,6000)});$('#c4').classList.add('on')}catch(e){console.warn('livre',e);B=null;lc=document.createElement('div');lc.id='lc';lc.innerHTML='<b></b>';$('#c4').remove();$('#pl').append(lc)}})();
-  if(h&&peut){await pret;await dodo(900);for(const c of [...maj(decodeURIComponent(h[1])).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)]){ch.value+=c;montre();await dodo(260)}valide()}})()}
+  if(h){await pret;await dodo(900);for(const c of [...maj(decodeURIComponent(h[1])).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)]){ch.value+=c;montre();await dodo(260)}valide()}})()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lec]');if(!b||b.disabled)return;b.disabled=true;try{const t=b.dataset.lec,r=await fetch(PDF+slug(t)+'.lec');if(!r.ok)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await dechiffre(clef,new Uint8Array(await r.arrayBuffer()))],{type:'application/pdf'}));a.download='Yannick Devin - '+t+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(x){avis('Le PDF n\'a pas pu être chargé. Réessayez dans un instant.')}b.disabled=false});
 prepare();requestAnimationFrame(boucle);
 }
