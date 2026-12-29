@@ -214,7 +214,7 @@ const clos=()=>document.body.classList.contains('clos');function goal(){if(clos(
 
 /* ---- le livre qui tourne ---- */
 let PO=null,dr=0,dv=0,ht=null,L3=null;const script=f=>script[f]||(script[f]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.onload=ok;e.onerror=x=>{delete script[f];no(x)};document.head.append(e)}));
-new IntersectionObserver(async(e,ob)=>{if(!e.some(x=>x.isIntersecting))return;ob.disconnect();try{await script('lib/three.min.js');await script('livre3d.js');L3=livre3d({canvas:$('#c3'),leger:TACT})}catch(x){console.warn('livre',x);livre2()}},{rootMargin:'120% 0px'}).observe(L3Z);
+new IntersectionObserver(async(e,ob)=>{if(!e.some(x=>x.isIntersecting))return;ob.disconnect();try{await script('lib/three.min.js');await script('livre3d.js?v=41546a5d');L3=livre3d({canvas:$('#c3'),leger:TACT})}catch(x){console.warn('livre',x);livre2()}},{rootMargin:'120% 0px'}).observe(L3Z);
 L3Z.onpointerdown=e=>{ht=e.clientX};addEventListener('pointermove',e=>{if(ht===null)return;const d=e.clientX-ht;ht=e.clientX;dr+=d*.5;dv=d*.5});addEventListener('pointerup',()=>ht=null);addEventListener('pointercancel',()=>ht=null);
 /* sans carte graphique : le même livre, en volume CSS */
 function livre2(){const d=document.createElement('div');d.id='l2';d.innerHTML='<div><b class="r"></b><b class="v2"></b><b class="d"></b><b class="t"></b></div>';$('#c3').replaceWith(d);const g=d.firstChild;L3={rendre(a,t){g.style.transform=`translateY(${(Math.sin(t*.9)*.8).toFixed(2)}vh) rotateX(-4deg) rotateY(${a.toFixed(2)}deg)`}}}
@@ -296,7 +296,7 @@ $('#raz').onclick=()=>versY(0);
 let clef=null;const u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u},netc=s=>maj(s.toLowerCase()).replace(/[^a-z0-9]/g,'');
 const dechiffre=(k,u)=>crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
 /* rend vrai si le code ouvre, faux sinon ; lève une erreur si les textes manquent */
-async function essaie(c){if(!window.LEX)await script('textes.js');const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(netc(c)),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('kaietuk-potaro-1'),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
+async function essaie(c){if(!window.LEX)await script('textes.js?v=0c1f165c');const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(netc(c)),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('kaietuk-potaro-1'),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);
  let g;try{g=await dechiffre(k,u8(LEX))}catch(e){return false}
  const D=JSON.parse(await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text());for(const n of [...N,...X])Object.assign(n,D[n.t]);clef=k;return true}
 {const po=$('#porte'),ch=$('#cde'),ca=$$('#cs i'),cr=$('#cr'),aide='<a href="'+esc(courriel('Code de lecture','Bonjour,\n\nJe souhaiterais recevoir le code de lecture du recueil Dernier méandre avant Kaietuk.\n\nBien à vous,'))+'">Demander un code</a>';
@@ -320,8 +320,8 @@ async function essaie(c){if(!window.LEX)await script('textes.js');const m=await 
  (async()=>{const h=location.hash.match(/^#code=([^&]+)/);if(location.hash.startsWith('#lire=')||h)history.replaceState(null,'',location.pathname+location.search);
   if(peut&&!h&&E.acces){let ok=null;try{ok=await essaie(E.acces)}catch(e){}if(ok){entre();return}if(ok===false){delete E.acces;garde()}}
   po.classList.remove('att');if(!peut){cr.textContent='Ce navigateur ne peut pas ouvrir le livre. Essayez avec une version plus récente.';ch.disabled=true}else cr.innerHTML=aide;
-  script('textes.js').catch(()=>{});if(!TACT&&peut&&!h)ch.focus({preventScroll:true});
-  const pret=(async()=>{try{await script('lib/three.min.js');await script('livre3d.js');await document.fonts.load('20px Crimson').catch(()=>{});await new Promise(ok=>{B=livre3d({canvas:$('#c4'),leger:TACT,porte:$$('#mot p').map(p=>p.textContent).join(' '),pret:ok});setTimeout(ok,6000)});$('#c4').classList.add('on')}catch(e){console.warn('livre',e);B=null;lc=document.createElement('div');lc.id='lc';lc.innerHTML='<b></b>';$('#c4').remove();$('#pl').append(lc)}})();
+  script('textes.js?v=0c1f165c').catch(()=>{});if(!TACT&&peut&&!h)ch.focus({preventScroll:true});
+  const pret=(async()=>{try{await script('lib/three.min.js');await script('livre3d.js?v=41546a5d');await document.fonts.load('20px Crimson').catch(()=>{});await new Promise(ok=>{B=livre3d({canvas:$('#c4'),leger:TACT,porte:$$('#mot p').map(p=>p.textContent).join(' '),pret:ok});setTimeout(ok,6000)});$('#c4').classList.add('on')}catch(e){console.warn('livre',e);B=null;lc=document.createElement('div');lc.id='lc';lc.innerHTML='<b></b>';$('#c4').remove();$('#pl').append(lc)}})();
   if(h&&peut){await pret;await dodo(900);for(const c of [...maj(decodeURIComponent(h[1])).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)]){ch.value+=c;montre();await dodo(260)}valide()}})()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lec]');if(!b||b.disabled)return;b.disabled=true;try{const t=b.dataset.lec,r=await fetch(PDF+slug(t)+'.lec');if(!r.ok)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await dechiffre(clef,new Uint8Array(await r.arrayBuffer()))],{type:'application/pdf'}));a.download='Yannick Devin - '+t+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(x){avis('Le PDF n\'a pas pu être chargé. Réessayez dans un instant.')}b.disabled=false});
 prepare();requestAnimationFrame(boucle);
